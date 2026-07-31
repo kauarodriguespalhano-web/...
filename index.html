@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Corrida 2D do Kauã</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #222;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+        h1 {
+            margin-bottom: 10px;
+        }
+        /* Pista de corrida */
+        #pista {
+            position: relative;
+            width: 300px;
+            height: 500px;
+            background-color: #444;
+            border-left: 10px dashed #fff;
+            border-right: 10px dashed #fff;
+            overflow: hidden;
+        }
+        /* Seu carro */
+        #jogador {
+            position: absolute;
+            bottom: 20px;
+            left: 125px; /* Posição inicial centralizada */
+            width: 40px;
+            height: 70px;
+            background-color: #ff0055;
+            border-radius: 5px;
+            transition: left 0.1s ease;
+        }
+        /* Carro adversário (obstáculo) */
+        #obstaculo {
+            position: absolute;
+            top: -80px;
+            left: 125px;
+            width: 40px;
+            height: 70px;
+            background-color: #00adb5;
+            border-radius: 5px;
+        }
+        #placar {
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Corrida 2D</h1>
+    <p>Use as setas ◄ e ► para desviar</p>
+    
+    <div id="pista">
+        <div id="jogador"></div>
+        <div id="obstaculo"></div>
+    </div>
+
+    <div id="placar">Pontuação: <span id="pontos">0</span></div>
+
+    <script>
+        const jogador = document.getElementById('jogador');
+        const obstaculo = document.getElementById('obstaculo');
+        const placar = document.getElementById('pontos');
+        const larguraPista = 300;
+        
+        let jogadorX = 125; // Posição X inicial do jogador
+        let obstaculoX = 125;
+        let obstaculoY = -80;
+        let velocidade = 5;
+        let pontos = 0;
+        let jogoAtivo = true;
+
+        // Controle do jogador pelas setas do teclado
+        document.addEventListener('keydown', (e) => {
+            if (!jogoAtivo) return;
+            
+            if (e.key === 'ArrowLeft' && jogadorX > 20) {
+                jogadorX -= 25; // Move para a esquerda
+            }
+            if (e.key === 'ArrowRight' && jogadorX < (larguraPista - 60)) {
+                jogadorX += 25; // Move para a direita
+            }
+            jogador.style.left = jogadorX + 'px';
+        });
+
+        // Loop principal do jogo
+        function atualizarJogo() {
+            if (!jogoAtivo) return;
+
+            // Move o obstáculo para baixo
+            obstaculoY += velocidade;
+            
+            // Se o obstáculo passar do final da tela, reseta ele no topo
+            if (obstaculoY > 500) {
+                obstaculoY = -80;
+                // Sorteia uma nova posição X para o obstáculo dentro da pista
+                obstaculoX = Math.floor(Math.random() * (larguraPista - 60)) + 20;
+                obstaculo.style.left = obstaculoX + 'px';
+                
+                // Aumenta a pontuação e a velocidade aos poucos
+                pontos++;
+                placar.innerText = pontos;
+                velocidade += 0.5; 
+            }
+
+            obstaculo.style.top = obstaculoY + 'px';
+
+            // Checa colisão básica (se as caixas se sobrepõem)
+            if (
+                obstaculoY + 70 > 410 && // Altura em que o jogador está posicionado (500 - 20 - 70)
+                obstaculoY < 480 &&
+                obstaculoX < jogadorX + 40 &&
+                obstaculoX + 40 > jogadorX
+            ) {
+                jogoAtivo = false;
+                alert("Fim de Jogo! Sua pontuação: " + pontos);
+                window.location.reload(); // Reinicia a página para recomeçar
+            }
+
+            // Executa a função a cada frame da tela
+            requestAnimationFrame(atualizarJogo);
+        }
+
+        // Inicia o loop do jogo
+        atualizarJogo();
+    </script>
+</body>
+</html>
